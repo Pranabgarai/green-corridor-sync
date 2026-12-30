@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ambulance Driver</title>
+<meta name="theme-color" content="#090D16"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head>
+<body><div class="phone">
+<p id="net" class="mute">Connecting…</p>
+<section id="register" hidden><h1>DRIVER REGISTRATION</h1>
+<label>Driver Name<input id="name" type="text" maxlength="24" placeholder="Rahul Roy"></label>
+<label>Ambulance ID<input id="amb" type="text" maxlength="16" placeholder="AMB-101"></label>
+<button id="regBtn" class="big">REGISTER DRIVER &amp; VEHICLE</button></section>
+<section id="console" hidden><div class="card"><b id="profile"></b><br><button id="switch">Switch Driver</button></div>
+<h2>DISPATCH CONSOLE</h2><div class="grid2" id="hospitals"></div>
+<div class="grid2"><button class="pri CRITICAL on" data-p="CRITICAL">CRITICAL</button><button class="pri MODERATE" data-p="MODERATE">MODERATE</button></div>
+<button id="start" class="big">START EMERGENCY CORRIDOR 🚨</button></section>
+<section id="trip" hidden><h2>ACTIVE EMERGENCY TELEMETRY</h2><div class="card">
+<div class="stat">Destination <b id="dest"></b></div><div class="stat">Status <b id="status">Waiting for control center</b></div>
+<div class="stat">Next Signal <b id="signal">-</b></div><div class="stat">ETA <b id="eta">-</b></div><div class="stat">Speed <b id="speed">-</b></div>
+<div class="stat">Signals Cleared <b id="cleared">0</b></div><div class="stat">Time Saved (est.) <b id="saved">-</b></div></div>
+<div class="bar"><i id="bar"></i></div><button id="siren">Siren: off</button></section>
+<p id="msg" role="alert"></p>
+<div id="modal" hidden><h1>REACHED HOSPITAL ✅</h1><p id="summary"></p><button id="again">NEW TRIP</button></div>
+</div><script src="/socket.io/socket.io.js"></script><script src="js/sync.js"></script><script src="js/driver.js"></script></body></html>

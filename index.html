@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Traffic Control Center</title><link rel="stylesheet" href="style.css"></head>
+<body class="dash">
+<header><h1>AI GREEN CORRIDOR • TRAFFIC CONTROL CENTER</h1><span class="badge">LIVE NETWORK • 4 HOSPITALS • MULTI-AMBULANCE SYSTEM</span><b id="count">Active Fleet: 0 Registered • 0 En Route</b></header>
+<main><canvas id="map" aria-label="City map. Click a road to toggle a roadblock."></canvas>
+<aside>
+<div class="card"><h2>LIVE ACTIVE FLEET (REGISTERED DRIVERS)</h2><div id="fleet"></div></div>
+<div class="card"><h2>METRICS &amp; ANALYTICS</h2><div class="metrics"><div><b id="mSaved">0%</b><small>Time saved (est.)</small></div><div><b id="mSignals">0</b><small>Signals cleared</small></div><div><b id="mActive">0</b><small>Active drivers</small></div><div><b id="mReroutes">0</b><small>Reroutes</small></div></div></div>
+<div class="card logbox"><h2>LIVE EVENT LOG</h2><div id="log" role="log"></div></div>
+<div class="card controls"><button id="clear">Clear Roadblocks</button><label>Traffic <input id="density" type="range" min="0" max="80" value="35"></label>
+<button class="speed on" data-s="1">1x</button><button class="speed" data-s="2">2x</button><button class="speed" data-s="4">4x</button><button id="reset">Reset</button></div>
+</aside></main>
+<script src="/socket.io/socket.io.js"></script><script src="js/sync.js"></script><script src="js/engine.js"></script><script src="js/render.js"></script>
+<script>
+const { S, hooks } = Engine;
+let drivers = [];
+const log = m => { const d = document.createElement('div'); d.textContent = `[${new Date().toLocaleTimeString()}] ${m}`; $('log').prepend(d); if ($('log').children.length > 150) $('log').lastChild.remove(); };
+hooks.log = log;
+hooks.tele = t => socket.emit('telemetry_update', t);
+hooks.reached = t => socket.emit('ambulance_reached', t);
+onLink(() => socket.emit('dashboard_join'), () => log('Server connection lost'));
+socket.on('state', s => { drivers = s.drivers; s.trips.forEach(t => { if (!S.ambs.some(a => a.ambId === t.ambId)) Engine.dispatch(t); }); });
+socket.on('fleet', f => drivers = f.drivers);
+socket.on('driver_registered', d => log(`${d.driverName} ${d.ambId} registered`));
+socket.on('driver_removed', d => { Engine.remove(d.ambId); log(`${d.ambId} signed off`); });
+socket.on('start_emergency', t => Engine.dispatch(t));
+socket.on('reset_all', () => { Engine.reset(); log('Simulation reset'); });
+$('reset').onclick = () => socket.emit('reset_all');
+$('clear').onclick = () => { if (!S.blocks.size) return; S.blocks.clear(); Engine.apply('All roadblocks cleared'); socket.emit('roadblock_toggled', { blocks: [] }); };
+$('density').oninput = e => Engine.setDensity(+e.target.value);
+document.querySelectorAll('.speed').forEach(b => b.onclick = () => { S.mult = +b.dataset.s; document.querySelectorAll('.speed').forEach(x => x.classList.toggle('on', x === b)); });
+const cv = $('map'), ctx = cv.getContext('2d');
+let view = { k: 1, x: 0, y: 0 };
+cv.onclick = e => {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - view.x) / view.k, y = (e.clientY - r.top - view.y) / view.k;
+  let best = null, dist = 30;
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) for (const n of [[i + 1, j], [i, j + 1]]) {
+    if (n[0] > 4 || n[1] > 4) continue;
+    const a = Engine.pos([i, j]), b = Engine.pos(n), d = Math.hypot(x - (a[0] + b[0]) / 2, y - (a[1] + b[1]) / 2);
+    const on = Math.hypot(x - a[0], y - a[1]) + Math.hypot(x - b[0], y - b[1]) - Engine.len([i, j], n);
+    const score = on < 6 ? Math.min(d / 10, 29) : d;
+    if (score < dist) { dist = score; best = [[i, j], n]; }
+  }
+  if (best) { Engine.toggleBlock(...best); socket.emit('roadblock_toggled', { blocks: [...S.blocks] }); }
+};
+function panel() {
+  $('count').textContent = `Active Fleet: ${drivers.length} Registered • ${S.ambs.length} En Route`;
+  $('fleet').innerHTML = drivers.map(d => {
+    const a = S.ambs.find(a => a.ambId === d.ambId);
+    if (!a) return `<div class="amb"><b>${d.ambId}</b> - ${d.driverName}<br><small>Standing by</small></div>`;
+    const t = Engine.info(a, false);
+    return `<div class="amb ${a.priority}"><b>${a.ambId} (${a.priority})</b> - ${a.driverName}<br><small>${a.hospitalName}<br>ETA ${t.eta}s · ${t.speed} km/h · ${t.status}</small></div>`;
+  }).join('') || '<small>No drivers yet. Open the driver link on a phone.</small>';
+  const all = [...S.done, ...S.ambs.map(a => Engine.info(a, false).timeSaved)];
+  $('mSaved').textContent = (all.length ? Math.round(all.reduce((a, b) => a + b) / all.length) : 0) + '%';
+  $('mSignals').textContent = S.cleared; $('mActive').textContent = drivers.length; $('mReroutes').textContent = S.reroutes;
+}
+setInterval(panel, 300);
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  Engine.step(dt);
+  const w = cv.clientWidth, h = cv.clientHeight, r = devicePixelRatio || 1;
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+  const k = Math.min(w / 1000, h / 760); view = { k, x: (w - 1000 * k) / 2, y: (h - 760 * k) / 2 };
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(r * k, 0, 0, r * k, r * view.x, r * view.y);
+  render(ctx); requestAnimationFrame(frame);
+}
+Engine.setDensity(35); requestAnimationFrame(frame);
+</script></body></html>

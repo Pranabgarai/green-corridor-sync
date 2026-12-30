@@ -1,0 +1,51 @@
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#070b12;--panel:#0f1724;--line:#1f2c40;--text:#edf2fa;--mute:#8696ad;--go:#2fe38b;--red:#ff3b57;--amber:#ffb224;--blue:#4c8dff}
+body{background:var(--bg);color:var(--text);font:14px/1.5 "Inter","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{background:#162235;border:1px solid #2a3b56;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+small,.mute{color:var(--mute)}
+h1{letter-spacing:-.01em}
+h2{font-size:13px;font-weight:600;color:#b7c4d8;margin-bottom:8px}
+.card{background:linear-gradient(180deg,#121c2c,var(--panel));border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:0 8px 24px #0006}
+.CRITICAL{--p:var(--red)}.MODERATE{--p:var(--amber)}
+.dash{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.dash header{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.dash h1{font-size:18px}
+.badge{color:var(--go);font-size:12px;font-weight:600;border:1px solid #2fe38b55;background:#2fe38b12;border-radius:20px;padding:4px 12px}
+.badge::before{content:"● ";animation:blink 1.6s infinite}
+.dash main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:minmax(0,1fr);gap:12px;padding:12px}
+canvas{width:100%;height:100%;min-width:0;min-height:0;cursor:crosshair;background:#0b111c;border:1px solid var(--line);border-radius:10px}
+aside{display:flex;flex-direction:column;gap:10px;min-height:0}
+#fleet{max-height:28vh;overflow:auto}
+.amb{background:#0a111d;border:1px solid var(--line);border-left:3px solid var(--p,var(--mute));border-radius:6px;padding:8px 10px;margin-bottom:6px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metrics div{background:#0a111d;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.metrics b{display:block;font-size:24px;line-height:1.2}
+.logbox{flex:1;min-height:80px;display:flex;flex-direction:column}
+#log{overflow:auto;flex:1;font-size:12px;color:#aebbd0}
+#log div{padding:4px 0;border-bottom:1px solid #1a2537}
+.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+input[type=range]{accent-color:var(--blue);vertical-align:middle;width:110px}
+.on{border-color:var(--blue);background:#1d3b6e}
+.phone{max-width:460px;margin:auto;padding:16px;min-height:100vh}
+.phone section{display:flex;flex-direction:column;gap:14px}
+.phone h1{font-size:22px}
+.phone button{min-height:48px}
+input[type=text]{display:block;width:100%;margin-top:6px;background:#0a111d;border:1px solid #2a3b56;border-radius:8px;padding:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#hospitals button{min-height:76px}
+#hospitals .on{box-shadow:0 0 0 2px var(--blue)}
+.pri.on{background:var(--p);border-color:var(--p);color:#0b0f16;box-shadow:0 0 18px var(--p)}
+.big{min-height:60px;font-size:16px;font-weight:700;background:linear-gradient(180deg,#f7304d,#c4102c);border-color:#ff6b7f;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 28px #ff3b57aa}}
+@keyframes blink{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.stat{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);color:var(--mute)}
+.stat:last-child{border:0}
+.stat b{color:var(--text);font-size:17px;text-align:right}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--go));transition:width .25s linear}
+#modal{position:fixed;inset:0;background:linear-gradient(180deg,#0b8a52,#055c37);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;text-align:center;padding:24px}
